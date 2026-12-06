@@ -1,41 +1,120 @@
 # Kalender Kita
 
-Dashboard penjadwalan proyek dengan analisis jalur kritis (CPM). Frontend React + Vite, backend PHP native + MySQL.
+Dashboard penjadwalan proyek dengan analisis jalur kritis (CPM).
+Frontend **React + Vite**, backend **PHP native + MySQL**.
 
-## Prasyarat
+## Fitur
 
-- Node.js
-- Laragon (MySQL dan PHP 8.x). Perintah `php` harus bisa dipakai di terminal: pakai Terminal Laragon, atau aktifkan Menu Laragon → Tools → Path → Add Laragon to Path.
+- Ringkasan proyek: jumlah aktivitas, tanggal mulai dan selesai, serta jumlah aktivitas kritis.
+- Jalur kritis dihitung otomatis dari durasi, dependensi, dan tanggal mulai tiap aktivitas, lengkap dengan bar jadwal per aktivitas.
+- Tabel jadwal dengan pencarian berdasarkan ID, nama, penanggung jawab, atau prioritas.
+- Tambah, ubah, dan hapus aktivitas. Aktivitas yang masih menjadi dependensi aktivitas lain tidak bisa dihapus.
+- Beberapa project, sidebar yang bisa diciutkan, dan ekspor laporan lewat jendela cetak.
+- Tombol **Gunakan data contoh** memuat 11 aktivitas demo.
 
-## Setup pertama kali
+## Cara menjalankan (untuk Windows + Laragon)
 
-1. Install dependensi:
+Ikuti langkah berurutan. Setiap langkah punya "hasil yang benar" supaya kamu tahu langkah itu berhasil sebelum lanjut.
+
+### Langkah 0: Pastikan semua prasyarat terpasang
+
+| Kebutuhan | Versi | Cara cek | Unduh |
+|---|---|---|---|
+| Laragon (berisi PHP dan MySQL) | PHP **8.1 atau lebih baru** | `php -v` | https://laragon.org/download/ |
+| Node.js | **18 atau lebih baru** (disarankan LTS) | `node -v` | https://nodejs.org |
+| Git (opsional) | apa saja | `git --version` | https://git-scm.com |
+
+Semua perintah di bawah dijalankan lewat **Terminal Laragon**: buka Laragon, lalu klik tombol **Terminal**. Terminal ini sudah mengenal `php` dan `mysql`. Jangan pakai PowerShell untuk langkah impor database via terminal (lihat Langkah 3, Opsi B).
+
+Cek di Terminal Laragon:
+
+```bash
+php -v
+node -v
+php -m | findstr pdo_mysql
+```
+
+Hasil yang benar: `php -v` menampilkan versi 8.1 atau lebih tinggi, `node -v` menampilkan v18 atau lebih tinggi, dan baris terakhir menampilkan `pdo_mysql`.
+
+- Versi PHP terlalu lama? Di Laragon: **Menu → PHP → Version**, pilih 8.1 atau lebih baru.
+- `pdo_mysql` tidak muncul? Di Laragon: **Menu → PHP → Extensions**, centang `pdo_mysql`.
+- `node` tidak dikenali? Install Node.js dari nodejs.org, lalu **tutup dan buka ulang** Terminal Laragon.
+
+### Langkah 1: Ambil project
+
+**Opsi A: pakai Git**
+
+```bash
+git clone https://github.com/Rizkydi2/NAMA-REPO.git
+cd NAMA-REPO
+```
+
+**Opsi B: tanpa Git**
+
+1. Di halaman repo GitHub, klik tombol hijau **Code → Download ZIP**.
+2. Ekstrak ZIP ke folder bebas (misalnya `Documents`).
+3. Di Terminal Laragon, masuk ke folder hasil ekstrak, misalnya:
    ```bash
-   npm install
+   cd C:\Users\NamaKamu\Documents\NAMA-REPO-main
    ```
-2. Buka Laragon, klik **Start All**.
-3. Impor database: buka phpMyAdmin (`http://localhost/phpmyadmin`, user `root`, password kosong), buka tab **SQL** (jangan pilih database dulu), tempel seluruh isi `backend/kalender_kita.sql`, lalu klik **Go**.
-4. Kalau password MySQL kamu tidak kosong, salin `backend/config/db.local.example.php` menjadi `backend/config/db.local.php` lalu isi `pass`. File itu tidak ikut Git.
 
-## Menjalankan
+Project **tidak perlu** ditaruh di `C:\laragon\www`. Taruh di folder mana saja.
+
+Hasil yang benar: perintah `dir` menampilkan `package.json`, `backend`, dan `src`.
+
+### Langkah 2: Install dependensi
+
+```bash
+npm install
+```
+
+Proses ini butuh internet dan bisa memakan beberapa menit. Hasil yang benar: selesai tanpa tulisan `ERR!` (peringatan `warn` atau `deprecated` boleh diabaikan), dan muncul folder `node_modules`.
+
+### Langkah 3: Nyalakan MySQL dan impor database
+
+1. Di jendela Laragon, klik **Start All**. Pastikan MySQL berstatus berjalan.
+2. Impor file `backend/kalender_kita.sql` dengan salah satu opsi:
+
+**Opsi A: lewat phpMyAdmin**
+
+1. Buka `http://localhost/phpmyadmin` (user `root`, password dikosongkan).
+2. Klik tab **SQL**. Jangan memilih database apa pun dulu.
+3. Buka file `backend/kalender_kita.sql` dengan editor teks, salin **seluruh isinya**, tempel di kotak SQL, lalu klik **Go**.
+
+Kalau phpMyAdmin tidak ada di Laragon-mu, pakai Opsi B.
+
+**Opsi B: lewat Terminal Laragon**
+
+Jalankan di folder project:
+
+```bash
+mysql -u root < backend/kalender_kita.sql
+```
+
+Perintah ini hanya jalan di Terminal Laragon (cmd). Di PowerShell tanda `<` tidak didukung.
+
+Hasil yang benar: ada database `kalender_kita` dengan 3 tabel (`projects`, `activities`, `activity_deps`), dan tabel `projects` berisi 1 baris (Website Redesign).
+
+Kalau password MySQL-mu **tidak kosong**, salin `backend/config/db.local.example.php` menjadi `backend/config/db.local.php`, lalu isi bagian `'pass'`. File itu tidak ikut Git.
+
+### Langkah 4: Jalankan aplikasi
 
 ```bash
 npm start
 ```
 
-Perintah ini menjalankan API PHP (`127.0.0.1:8000`) dan Vite sekaligus. Buka `http://localhost:5173`.
+Perintah ini menjalankan dua hal sekaligus: API PHP di `127.0.0.1:8000` dan server Vite.
 
-Alternatifnya, jalankan di dua terminal: `npm run api` dan `npm run dev`.
+Hasil yang benar: di terminal muncul dua baris penting:
 
-## Struktur
+```
+[API] ... Development Server (http://127.0.0.1:8000) started
+[WEB]   Local:   http://localhost:5173/
+```
 
-- `src/` : frontend React (`main.jsx`, `cpm.js`, `api.js`)
-- `backend/api/` : endpoint PHP (`projects.php`, `activities.php`)
-- `backend/config/` : koneksi database
-- `backend/kalender_kita.sql` : skema dan data awal
+Biarkan terminal ini tetap terbuka selama aplikasi dipakai.
 
-## Catatan
+### Langkah 5: Cek apakah berhasil
 
-- Data project dan aktivitas disimpan di MySQL. Hanya preferensi tampilan (project aktif, sidebar) yang di `localStorage`.
-- `npm test` memeriksa perhitungan CPM.
-- Kalau ada perubahan struktur tabel, tambahkan sebagai file SQL baru di `backend/` dan kabari tim untuk mengimpornya.
+1. Buka `http://127.0.0.1:8000/api/projects.php` di browser. Harus tampil JSON yang diawali:
+   `[{"id":"p1","name":"Website
