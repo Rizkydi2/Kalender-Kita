@@ -163,7 +163,8 @@ function App() {
     useEffect(() => {
     api
       .listProjects()
-      .then((data) => {
+            .then((data) => {
+        if (!Array.isArray(data)) throw new Error('Respons API tidak valid');
         setProjects(data);
         setActiveId((cur) => (data.some((p) => p.id === cur) ? cur : data[0]?.id || ''));
       })
@@ -271,6 +272,9 @@ function App() {
     }
     setConfirm(null);
   };
+  const filtered = calc.rows.filter((a) =>
+    [a.id, a.name, a.resource, a.priority || 'Sedang'].join(' ').toLowerCase().includes(query.toLowerCase()),
+  );
   const useSample = async () => {
     try {
       await api.importActivities(activeProject.id, sample);

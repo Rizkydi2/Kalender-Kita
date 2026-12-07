@@ -6,7 +6,13 @@ async function request(path, { method = 'GET', body } = {}) {
     headers: { 'Content-Type': 'application/json' },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
-  const data = await res.json().catch(() => ({}));
+  const text = await res.text();
+  let data;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    throw new Error(`Respons server bukan JSON (status ${res.status}): ${text.slice(0, 200)}`);
+  }
   if (!res.ok) {
     const err = new Error(data.error || `Permintaan gagal (${res.status})`);
     err.status = res.status;
