@@ -1,7 +1,6 @@
 <?php
 declare(strict_types=1);
 
-// Membersihkan dan memvalidasi satu aktivitas dari body JSON.
 function cleanActivity(array $in): array
 {
     $name = trim((string)($in['name'] ?? ''));
