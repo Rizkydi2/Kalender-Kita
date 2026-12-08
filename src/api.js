@@ -28,6 +28,8 @@ export const api = {
   listProjects: () => request('projects.php'),
   createProject: (project) => request('projects.php', { method: 'POST', body: project }),
   deleteProject: (id) => request(`projects.php?id=${q(id)}`, { method: 'DELETE' }),
+    importProjects: (projects) =>
+    request('projects.php?action=import', { method: 'POST', body: { projects } }),
 
   createActivity: (pid, activity) =>
     request(`activities.php?project_id=${q(pid)}`, { method: 'POST', body: activity }),

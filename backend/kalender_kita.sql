@@ -18,7 +18,7 @@ CREATE TABLE IF NOT EXISTS activities (
   duration SMALLINT UNSIGNED NOT NULL,
   start_date DATE NOT NULL,
   resource VARCHAR(20) NOT NULL,
-  priority ENUM('Rendah','Sedang','Tinggi') NOT NULL DEFAULT 'Sedang',
+  milestone TINYINT(1) NOT NULL DEFAULT 0,
   PRIMARY KEY (project_id, id),
   FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;

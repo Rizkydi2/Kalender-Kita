@@ -1,29 +1,29 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { calculate } from './cpm.js';
-
+import { calculate, descendants, iso, date } from './cpm.js';
 const t = (id, start, duration, deps = []) => ({ id, start, duration, deps });
 const row = (r, id) => r.rows.find((x) => x.id === id);
-
-test('dependensi menentukan ES/EF, float, dan durasi proyek', () => {
-  const r = calculate([t('A', '2026-11-02', 2), t('B', '2026-11-04', 3, ['A']), t('C', '2026-11-04', 1, ['A'])]);
+test('dependency menentukan tanggal mulai dan selesai aktivitas berikutnya', () => {
+  const r = calculate([t('A', '2026-11-02', 2), t('B', '2026-11-02', 3, ['A'])]);
   assert.equal(r.project, 5);
-  assert.deepEqual([row(r, 'B').es, row(r, 'B').ef, row(r, 'B').float], [2, 5, 0]);
-  assert.equal(row(r, 'C').float, 2);
+  assert.deepEqual([row(r, 'B').es, row(r, 'B').ef], [2, 5]);
 });
-
-test('tanggal mulai yang jauh setelah induknya menggeser aktivitas', () => {
-  const r = calculate([t('A', '2026-11-02', 2), t('D', '2026-11-20', 1)]);
-  assert.equal(row(r, 'D').es, 18);
+test('tanggal mulai yang lebih lambat tetap dihormati', () => {
+  const r = calculate([t('A', '2026-11-02', 2), t('B', '2026-11-20', 1)]);
+  assert.equal(row(r, 'B').es, 18);
   assert.equal(r.project, 19);
-  assert.equal(row(r, 'D').float, 0);
 });
-
-test('siklus dan deps hilang tidak membuat hitungan macet atau error', () => {
-  const r = calculate([t('A', '2026-11-02', 1, ['B']), { id: 'B', start: '2026-11-02', duration: 1, deps: ['A', 'X'] }, { id: 'C', start: '2026-11-02', duration: 1 }]);
+test('dependensi yang hilang atau siklus tidak membuat hitungan macet', () => {
+  const r = calculate([t('A', '2026-11-02', 1, ['B']), t('B', '2026-11-02', 1, ['A', 'X']), t('C', '2026-11-02', 1)]);
   assert.equal(r.rows.length, 3);
 });
-
-test('daftar kosong', () => {
-  assert.deepEqual(calculate([]), { project: 0, rows: [] });
+test('daftar kosong', () => assert.deepEqual(calculate([]), { project: 0, base: 0, rows: [] }));
+test('base adalah tanggal mulai paling awal', () => {
+  const r = calculate([t('A', '2026-11-05', 1), t('B', '2026-11-02', 1)]);
+  assert.equal(iso(new Date(r.base)), '2026-11-02');
+  assert.equal(iso(date('2026-11-02')), '2026-11-02');
+});
+test('descendants mengumpulkan aktivitas turunan dan aman dari siklus', () => {
+  const items = [t('A', '2026-11-02', 1), t('B', '2026-11-02', 1, ['A']), t('C', '2026-11-02', 1, ['B'])];
+  assert.deepEqual([...descendants(items, 'A')].sort(), ['B', 'C']);
 });
