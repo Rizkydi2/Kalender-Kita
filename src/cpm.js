@@ -8,7 +8,6 @@ export const plus = (s, n) => {
 export const iso = (d) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
-// Menghitung tanggal mulai dan selesai dengan mempertimbangkan tanggal awal serta dependency.
 export function calculate(items) {
   if (!items.length) return { project: 0, base: 0, rows: [] };
   const map = Object.fromEntries(items.map((item) => [item.id, item]));
