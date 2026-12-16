@@ -9,8 +9,8 @@ $method = $_SERVER['REQUEST_METHOD'];
 
 if ($method === 'GET') {
     $projects = $pdo->query('SELECT id, name, client FROM projects ORDER BY created_at, LENGTH(id), id')->fetchAll();
-    $acts = $pdo->query(
-        'SELECT project_id, id, name, description, duration, start_date, resource, milestone
+        $acts = $pdo->query(
+        'SELECT project_id, id, name, description, duration, start_date, resource, milestone, completed
          FROM activities ORDER BY project_id, LENGTH(id), id'
     )->fetchAll();
     $deps = $pdo->query('SELECT project_id, activity_id, depends_on_id FROM activity_deps ORDER BY depends_on_id')->fetchAll();
@@ -31,6 +31,7 @@ if ($method === 'GET') {
             'start' => $a['start_date'],
             'resource' => $a['resource'],
             'milestone' => (bool)$a['milestone'],
+            'completed' => (bool)$a['completed'],
         ];
     }
 

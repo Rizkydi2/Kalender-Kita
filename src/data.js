@@ -15,6 +15,7 @@ function cleanItem(a) {
     start: a.start,
     duration,
     milestone: a.milestone === true,
+    completed: a.completed === true,
     deps: Array.isArray(a.deps) ? a.deps.filter((d) => typeof d === 'string') : [],
   };
 }

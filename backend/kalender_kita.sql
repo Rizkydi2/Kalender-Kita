@@ -33,3 +33,5 @@ CREATE TABLE IF NOT EXISTS activity_deps (
 ) ENGINE=InnoDB;
 
 INSERT IGNORE INTO projects (id, name, client) VALUES ('p1', 'Website Redesign', 'Acme Studio');
+
+completed TINYINT(1) NOT NULL DEFAULT 0,

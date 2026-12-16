@@ -34,6 +34,7 @@ function cleanActivity(array $in): array
         'start' => $start,
         'resource' => mb_substr($resource, 0, 20),
         'milestone' => ($in['milestone'] ?? false) === true ? 1 : 0,
+        'completed' => ($in['completed'] ?? false) === true ? 1 : 0,
         'deps' => array_values(array_unique($deps)),
     ];
 }
@@ -41,8 +42,7 @@ function cleanActivity(array $in): array
 function findActivity(PDO $pdo, string $pid, string $id): ?array
 {
     $s = $pdo->prepare(
-        'SELECT id, name, description, duration, start_date, resource, milestone
-         FROM activities WHERE project_id = ? AND id = ?'
+        'SELECT id, name, description, duration, start_date, resource, milestone, completed'
     );
     $s->execute([$pid, $id]);
     $a = $s->fetch();
@@ -63,6 +63,7 @@ function findActivity(PDO $pdo, string $pid, string $id): ?array
         'start' => $a['start_date'],
         'resource' => $a['resource'],
         'milestone' => (bool)$a['milestone'],
+        'completed' => (bool)$a['completed'],
     ];
 }
 
@@ -122,14 +123,14 @@ function replaceActivities(PDO $pdo, string $pid, array $items): void
     $pdo->prepare('DELETE FROM activities WHERE project_id = ?')->execute([$pid]);
 
     $ins = $pdo->prepare(
-        'INSERT INTO activities (project_id, id, name, description, duration, start_date, resource, milestone)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
+        'INSERT INTO activities (project_id, id, name, description, duration, start_date, resource, milestone, completed)
+ VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
     );
     $rows = [];
     foreach ($items as $it) {
         $c = cleanActivity($it);
         $id = (string)$it['id'];
-        $ins->execute([$pid, $id, $c['name'], $c['description'], $c['duration'], $c['start'], $c['resource'], $c['milestone']]);
+        $ins->execute([$pid, $id, $c['name'], $c['description'], $c['duration'], $c['start'], $c['resource'], $c['milestone'], $c['completed']]);
         $rows[] = [$id, $c['deps']];
     }
 

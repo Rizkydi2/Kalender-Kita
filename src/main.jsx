@@ -219,6 +219,7 @@ function App() {
       deps: form.deps,
       description: form.description.slice(0, LIMIT.description),
       milestone: form.milestone === true,
+      completed: form.milestone === true && items.find((a) => a.id === editing)?.completed === true,
     };
     try {
       if (editing) {
@@ -233,6 +234,15 @@ function App() {
       notify(err.message);
     }
   };
+  const toggleCompleted = async (id, completed) => {
+  const item = items.find((a) => a.id === id);
+  try {
+    const updated = await api.updateActivity(activeProject.id, id, { ...item, completed });
+    setItems((old) => old.map((a) => (a.id === id ? updated : a)));
+  } catch (err) {
+    notify(err.message);
+  }
+};
   const remove = async (id) => {
     const children = items.filter((a) => (a.deps || []).includes(id));
     if (children.length) return setConfirm({ type: 'blocked', id, children });
@@ -445,7 +455,7 @@ function App() {
         <button className="new-project-side" onClick={openNewProject}>
           <FolderPlus size={16} /> <span>Buat project baru</span>
         </button>
-        <div className="side-bottom">Data tersimpan di browser ini</div>
+        <div className="side-bottom">Data proyek tersimpan di database MySQL</div>
       </aside>
       {mobileNav && <button className="nav-scrim" aria-label="Tutup navigasi" onClick={() => setMobileNav(false)} />}
       <div className="workspace">
@@ -617,7 +627,45 @@ function App() {
                         </button>
                       ))}
                     </div>
+                    <div className="milestone-overview">
+  <div className="milestone-overview-icon" aria-hidden="true">✦</div>
+  <div className="milestone-overview-copy">
+    <b>{milestones.filter((a) => a.completed).length}/{milestones.length} milestone tercapai</b>
+    <span>Centang milestone setelah target berhasil diselesaikan</span>
+    <div className="milestone-progress" role="progressbar" aria-label="Progres milestone" aria-valuemin="0" aria-valuemax={milestones.length} aria-valuenow={milestones.filter((a) => a.completed).length}>
+      <span style={{ width: `${milestones.length ? (milestones.filter((a) => a.completed).length / milestones.length) * 100 : 0}%` }} />
+    </div>
+  </div>
+  <span className="milestone-overview-total">{milestones.length.toString().padStart(2, '0')}</span>
+</div>
+<div className="milestone-list">
+  {[...milestones].sort((a, b) => a.es - b.es).map((a, index) => {
+    const due = dayAt(a.ef - 1);
+    const overdue = !a.completed && due < new Date(new Date().setHours(0, 0, 0, 0));
+    return (
+      <div className={`milestone-item${a.completed ? ' is-complete' : ''}`} key={a.id}>
+        <span className="milestone-date">
+          <b>{short(due).split(' ')[0]}</b>
+          <small>{short(due).split(' ').slice(1).join(' ')}</small>
+        </span>
+        <span className="milestone-mark" aria-hidden="true">◆</span>
+        <span className="milestone-copy">
+          <span className="milestone-kicker">MILESTONE {String(index + 1).padStart(2, '0')} · {a.id}</span>
+          <b>{a.name}</b>
+          <small>{a.resource} <i>·</i> {a.duration} hari <i>·</i> Mulai {short(dayAt(a.es))}</small>
+          <span className={`milestone-status ${a.completed ? 'completed' : overdue ? 'overdue' : 'upcoming'}`}>{a.completed ? 'Tercapai' : overdue ? 'Terlambat' : 'Mendatang'}</span>
+        </span>
+        <label className="milestone-check">
+          <input type="checkbox" checked={!!a.completed} onChange={(e) => toggleCompleted(a.id, e.target.checked)} />
+          <span>Tandai tercapai</span>
+        </label>
+        <button className="milestone-edit" onClick={() => openEdit(a.id)} title={`Edit ${a.name}`}><Pencil size={14} /> Edit</button>
+      </div>
+    );
+  })}
+</div>
                   </>
+                  
                 ) : (
                   <div className="milestone-empty">
                     <span className="milestone-mark" aria-hidden="true">◆</span>

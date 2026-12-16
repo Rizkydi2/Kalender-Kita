@@ -42,9 +42,9 @@ if ($method === 'POST') {
     $id = 'A' . str_pad((string)$q->fetchColumn(), 2, '0', STR_PAD_LEFT);
 
     $pdo->prepare(
-        'INSERT INTO activities (project_id, id, name, description, duration, start_date, resource, milestone)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
-    )->execute([$projectId, $id, $c['name'], $c['description'], $c['duration'], $c['start'], $c['resource'], $c['milestone']]);
+        'INSERT INTO activities (project_id, id, name, description, duration, start_date, resource, milestone, completed)
+ VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
+    )->execute([$projectId, $id, $c['name'], $c['description'], $c['duration'], $c['start'], $c['resource'], $c['milestone'], $c['completed']]);
 
     $insDep = $pdo->prepare('INSERT INTO activity_deps (project_id, activity_id, depends_on_id) VALUES (?, ?, ?)');
     foreach ($c['deps'] as $dep) {
@@ -70,9 +70,9 @@ if ($method === 'PUT') {
     $pdo->beginTransaction();
     $pdo->prepare(
         'UPDATE activities
-         SET name = ?, description = ?, duration = ?, start_date = ?, resource = ?, milestone = ?
+         SET name = ?, description = ?, duration = ?, start_date = ?, resource = ?, milestone = ?, completed = ?
          WHERE project_id = ? AND id = ?'
-    )->execute([$c['name'], $c['description'], $c['duration'], $c['start'], $c['resource'], $c['milestone'], $projectId, $id]);
+    )->execute([$c['name'], $c['description'], $c['duration'], $c['start'], $c['resource'], $c['milestone'], $c['completed'], $projectId, $id]);
 
     $pdo->prepare('DELETE FROM activity_deps WHERE project_id = ? AND activity_id = ?')->execute([$projectId, $id]);
     $insDep = $pdo->prepare('INSERT INTO activity_deps (project_id, activity_id, depends_on_id) VALUES (?, ?, ?)');
