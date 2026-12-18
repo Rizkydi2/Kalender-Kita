@@ -13,7 +13,7 @@ export const scrollToId = (id) => {
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const MAGNET = '.primary,.secondary,.outline,.danger,.icon-btn,.mobile-menu,.new-project-side';
 
-// Smooth scrolling, spotlight, card tilt, and magnetic controls. No custom cursor or pointer dot.
+
 export function initFx() {
   const off = [];
   const on = (target, event, handler, options) => {
