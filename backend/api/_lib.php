@@ -67,7 +67,7 @@ function findActivity(PDO $pdo, string $pid, string $id): ?array
     ];
 }
 
-// Semua dependensi harus merujuk aktivitas yang ada di project yang sama.
+
 function checkDeps(PDO $pdo, string $pid, array $deps): void
 {
     if (!$deps) {
@@ -81,7 +81,7 @@ function checkDeps(PDO $pdo, string $pid, array $deps): void
     }
 }
 
-// Semua aktivitas turunan (langsung maupun tidak langsung) dari $id.
+
 function descendantsOf(PDO $pdo, string $pid, string $id): array
 {
     $s = $pdo->prepare('SELECT activity_id, depends_on_id FROM activity_deps WHERE project_id = ?');
@@ -104,8 +104,7 @@ function descendantsOf(PDO $pdo, string $pid, string $id): array
     return array_map('strval', array_keys($seen));
 }
 
-// Mengganti SEMUA aktivitas sebuah project (dipakai impor, data contoh, dan urungkan).
-// Panggil di dalam transaksi.
+
 function replaceActivities(PDO $pdo, string $pid, array $items): void
 {
     $ids = [];
