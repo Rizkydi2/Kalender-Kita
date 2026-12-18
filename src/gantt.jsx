@@ -8,7 +8,7 @@ export const ZOOM = {
 };
 const DAY = 864e5;
 
-// Timeline sederhana: bar memperlihatkan rentang tanggal setiap aktivitas.
+
 export function Gantt({ calc, zoom, onEdit }) {
   const { px } = ZOOM[zoom];
   const origin = iso(new Date(calc.base));
